@@ -1,0 +1,1 @@
+"Two Truths" — a private space for couples/roommates/teams to each silently log small grievances or things they appreciated about the other that day. Weekly, it surfaces patterns (not raw entries) so issues get addressed before they snowball, without anyone feeling ambushed.
