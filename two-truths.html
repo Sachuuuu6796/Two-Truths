@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Two Truths</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#23291F;
+    --ink-soft:#4B5142;
+    --mist:#E4E7DE;
+    --mist-dim:#D7DBCC;
+    --paper:#F4F5EF;
+    --sun:#E3A857;
+    --sun-soft:#F3DCAE;
+    --storm:#48577A;
+    --storm-soft:#C7CEDD;
+    --line:#C9CDBE;
+    --good:#6E8C6E;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(35,41,31,0.06), 0 8px 24px rgba(35,41,31,0.06);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--mist);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+  }
+  #root{width:100%;max-width:520px;min-height:100vh;background:var(--paper);display:flex;flex-direction:column;position:relative;}
+
+  .display{font-family:'Fraunces',serif; font-optical-sizing:auto;}
+  .mono{font-family:'IBM Plex Mono',monospace; letter-spacing:0.01em;}
+
+  header.topbar{
+    padding:22px 22px 16px 22px;
+    border-bottom:1px solid var(--line);
+    display:flex; align-items:baseline; justify-content:space-between;
+  }
+  header.topbar .brand{font-family:'Fraunces',serif; font-weight:600; font-size:21px; letter-spacing:-0.01em;}
+  header.topbar .brand span{color:var(--storm);}
+  header.topbar .who{font-size:12px; color:var(--ink-soft); cursor:pointer;}
+
+  nav.tabs{display:flex; border-bottom:1px solid var(--line); background:var(--paper);}
+  nav.tabs button{
+    flex:1; padding:13px 8px; background:none; border:none; cursor:pointer;
+    font-family:'Inter',sans-serif; font-size:13px; font-weight:500; color:var(--ink-soft);
+    border-bottom:2px solid transparent;
+  }
+  nav.tabs button.active{color:var(--ink); border-bottom:2px solid var(--storm);}
+
+  main{flex:1; padding:24px 22px 90px 22px; overflow-y:auto;}
+
+  /* ---- onboarding ---- */
+  .onboard{display:flex; flex-direction:column; min-height:100vh; justify-content:center; padding:32px;}
+  .onboard h1{font-size:32px; margin:0 0 6px 0; line-height:1.1;}
+  .onboard p.lede{color:var(--ink-soft); font-size:14.5px; line-height:1.5; margin:0 0 28px 0;}
+  .field{margin-bottom:16px;}
+  .field label{display:block; font-size:12px; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-soft); margin-bottom:6px;}
+  .field input{
+    width:100%; padding:12px 14px; border:1px solid var(--line); border-radius:10px;
+    background:var(--paper); font-family:'Inter',sans-serif; font-size:15px; color:var(--ink);
+  }
+  .field input:focus{outline:2px solid var(--storm); outline-offset:1px;}
+  button.primary{
+    background:var(--ink); color:var(--paper); border:none; border-radius:10px;
+    padding:13px 18px; font-family:'Inter',sans-serif; font-weight:600; font-size:14.5px;
+    cursor:pointer; width:100%;
+  }
+  button.primary:disabled{opacity:0.4; cursor:not-allowed;}
+  button.primary:focus-visible, button:focus-visible{outline:2px solid var(--storm); outline-offset:2px;}
+  .role-pick{display:flex; gap:10px; margin-bottom:24px;}
+  .role-pick button{
+    flex:1; padding:18px 10px; border:1.5px solid var(--line); border-radius:12px; background:var(--paper);
+    font-family:'Fraunces',serif; font-size:17px; cursor:pointer; color:var(--ink);
+  }
+  .role-pick button.sel{border-color:var(--ink); background:var(--mist-dim);}
+
+  .choice-pick{display:flex; gap:10px; margin-bottom:22px;}
+  .choice-card{
+    flex:1; border:1.5px solid var(--line); border-radius:12px; padding:18px 14px; background:var(--paper);
+    cursor:pointer; text-align:left;
+  }
+  .choice-card .t{font-family:'Fraunces',serif; font-size:16px; display:block; margin-bottom:3px;}
+  .choice-card .s{font-size:11.5px; color:var(--ink-soft); display:block; line-height:1.4;}
+  .choice-card:hover{border-color:var(--ink);}
+  .back-link{font-size:12px; color:var(--ink-soft); cursor:pointer; margin-bottom:18px; display:inline-block; text-decoration:underline;}
+  .space-code{
+    font-family:'IBM Plex Mono',monospace; font-size:22px; letter-spacing:0.08em; text-align:center;
+    background:var(--mist-dim); border:1px dashed var(--line); border-radius:12px; padding:18px 12px; margin-bottom:16px;
+  }
+  .err{font-size:12.5px; color:#A6483C; margin:-8px 0 14px 0;}
+
+  .invite-btn{
+    background:none; border:1px solid var(--line); border-radius:30px; padding:5px 12px;
+    font-size:11.5px; color:var(--ink-soft); cursor:pointer; font-family:'Inter',sans-serif;
+  }
+  .invite-btn:hover{border-color:var(--ink); color:var(--ink);}
+  .overlay{
+    position:fixed; inset:0; background:rgba(35,41,31,0.45); display:flex; align-items:center; justify-content:center;
+    z-index:100; padding:24px;
+  }
+  .overlay-card{
+    background:var(--paper); border-radius:16px; padding:26px 24px; max-width:380px; width:100%;
+    box-shadow:var(--shadow);
+  }
+  .overlay-card h3{font-family:'Fraunces',serif; font-size:19px; margin:0 0 8px 0;}
+  .overlay-card p{font-size:13px; color:var(--ink-soft); line-height:1.5; margin:0 0 16px 0;}
+  .overlay-actions{display:flex; gap:10px; margin-top:6px;}
+  .overlay-actions button{flex:1;}
+  button.ghost{
+    background:none; border:1px solid var(--line); color:var(--ink); border-radius:10px;
+    padding:13px 18px; font-family:'Inter',sans-serif; font-weight:600; font-size:14px; cursor:pointer;
+  }
+  .copy-confirm{font-size:11.5px; color:var(--good); margin:-10px 0 14px 0; min-height:14px;}
+
+  /* ---- today tab ---- */
+  .greet{font-size:24px; margin:0 0 4px 0;}
+  .greet-sub{color:var(--ink-soft); font-size:13.5px; margin:0 0 22px 0;}
+
+  .type-pick{display:flex; gap:10px; margin-bottom:18px;}
+  .type-card{
+    flex:1; border:1.5px solid var(--line); border-radius:var(--radius); padding:16px 12px;
+    cursor:pointer; background:var(--paper); text-align:left;
+  }
+  .type-card.sel.appr{border-color:var(--sun); background:#FCF3E1;}
+  .type-card.sel.griev{border-color:var(--storm); background:#EDF0F6;}
+  .type-card svg{display:block; margin-bottom:8px;}
+  .type-card .t{font-family:'Fraunces',serif; font-size:15.5px; display:block;}
+  .type-card .s{font-size:11.5px; color:var(--ink-soft); display:block; margin-top:2px;}
+
+  .cat-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:18px;}
+  .cat-chip{
+    border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:var(--paper);
+    font-size:13px; cursor:pointer; text-align:left; color:var(--ink);
+  }
+  .cat-chip.sel{border-color:var(--ink); background:var(--mist-dim); font-weight:600;}
+
+  textarea{
+    width:100%; min-height:64px; border:1px solid var(--line); border-radius:10px; padding:11px 13px;
+    font-family:'Inter',sans-serif; font-size:13.5px; color:var(--ink); resize:vertical; background:var(--paper);
+  }
+  .note-hint{font-size:11.5px; color:var(--ink-soft); margin:6px 0 18px 0; line-height:1.4;}
+
+  .today-tally{
+    margin-top:26px; padding:14px 16px; border:1px dashed var(--line); border-radius:12px;
+    font-size:12.5px; color:var(--ink-soft); display:flex; justify-content:space-between; align-items:center;
+  }
+  .today-tally .n{font-family:'IBM Plex Mono',monospace; font-size:18px; color:var(--ink); font-weight:500;}
+
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%);
+    background:var(--ink); color:var(--paper); padding:11px 18px; border-radius:30px;
+    font-size:13px; box-shadow:var(--shadow); opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease;
+    max-width:80%; text-align:center; z-index:50;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(-4px);}
+
+  /* ---- week view ---- */
+  .week-head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px;}
+  .week-head h2{font-size:22px; margin:0;}
+  .week-range{font-size:12px; color:var(--ink-soft); font-family:'IBM Plex Mono',monospace;}
+  .week-status{font-size:13px; color:var(--ink-soft); margin:0 0 22px 0; line-height:1.5;}
+
+  .forecast-strip{display:flex; flex-direction:column; gap:10px; margin-bottom:26px;}
+  .forecast-row{
+    display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid var(--line);
+    border-radius:12px; background:var(--paper);
+  }
+  .forecast-row .icon{flex-shrink:0;}
+  .forecast-row .cat{flex:1; font-family:'Fraunces',serif; font-size:15px;}
+  .forecast-row .cat .sub{display:block; font-family:'Inter',sans-serif; font-size:11px; color:var(--ink-soft); margin-top:1px;}
+  .forecast-row .count{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink-soft);}
+
+  .empty-week{
+    border:1px dashed var(--line); border-radius:var(--radius); padding:28px 20px; text-align:center;
+    color:var(--ink-soft); font-size:13.5px; line-height:1.6;
+  }
+
+  .talk-section h3{font-size:13px; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-soft); margin:0 0 12px 0;}
+  .talk-card{
+    border-left:3px solid var(--storm); background:#EDF0F6; border-radius:0 10px 10px 0;
+    padding:13px 16px; margin-bottom:10px; font-size:13.5px; line-height:1.5;
+  }
+  .talk-card.warm{border-left-color:var(--sun); background:#FCF3E1;}
+  .talk-card .lbl{display:block; font-weight:600; font-size:11.5px; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px; color:var(--ink-soft);}
+
+  /* ---- history ---- */
+  .hist-card{
+    border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; margin-bottom:12px; cursor:pointer; background:var(--paper);
+  }
+  .hist-card .hd{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px;}
+  .hist-card .hd .rng{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink-soft);}
+  .hist-card .icons{display:flex; gap:6px; flex-wrap:wrap;}
+  .hist-empty{color:var(--ink-soft); font-size:13.5px; text-align:center; padding:40px 20px; line-height:1.6;}
+
+  .reset-link{font-size:11.5px; color:var(--ink-soft); text-align:center; margin-top:30px; text-decoration:underline; cursor:pointer;}
+  .loading{padding:40px; text-align:center; color:var(--ink-soft); font-size:13px;}
+</style>
+</head>
+<body>
+<div id="root"><div class="loading">Opening Two Truths…</div></div>
+
+<script>
+const CATEGORIES = [
+  {id:'comm', label:'Communication'},
+  {id:'chores', label:'Chores & tasks'},
+  {id:'time', label:'Time together'},
+  {id:'money', label:'Money'},
+  {id:'tone', label:'Respect & tone'},
+  {id:'follow', label:'Plans & follow-through'},
+  {id:'space', label:'Space & boundaries'},
+  {id:'affection', label:'Affection'},
+];
+const catLabel = id => (CATEGORIES.find(c=>c.id===id)||{}).label || id;
+
+const TALK_TEMPLATES = {
+  comm: "Communication came up a few times this week. Might be worth a quick check-in: is there a moment lately where something didn't get said, or got said in a way that landed wrong?",
+  chores: "Chores & tasks surfaced more than once. Could be worth revisiting who's doing what — not to assign blame, just to rebalance.",
+  time: "Time together came up. Worth asking: does the week feel like it has enough room in it for each other?",
+  money: "Money surfaced as a theme. A short, low-pressure conversation about expectations might help before it becomes a bigger thing.",
+  tone: "Respect & tone came up more than once — worth a gentle check on how things are being said in the harder moments.",
+  follow: "Plans & follow-through surfaced. Might help to talk through what 'following through' looks like for each of you.",
+  space: "Space & boundaries came up. Worth checking in on whether everyone's getting the room they need.",
+  affection: "Affection came up this week. Worth naming what's been feeling good, and what's been missing.",
+};
+const WARM_TEMPLATES = {
+  comm: "Communication has been a bright spot — whatever's working there, keep it going.",
+  chores: "Chores & tasks have felt good lately. Worth saying thank you for that out loud.",
+  time: "Time together has felt good this week. Notice what made that happen, and try to repeat it.",
+  money: "Money matters have felt steady — a good moment to acknowledge that.",
+  tone: "Tone has felt good between you — a small thing worth naming.",
+  follow: "Follow-through has felt solid. That kind of reliability is easy to take for granted — don't.",
+  space: "Space & boundaries have felt respected. Good to know that's landing.",
+  affection: "Affection has been a bright spot this week. Worth saying so.",
+};
+
+function sunIcon(c){return `<svg width="30" height="30" viewBox="0 0 30 30" fill="none"><circle cx="15" cy="15" r="6.5" fill="${c||'var(--sun)'}"/><g stroke="${c||'var(--sun)'}" stroke-width="1.6" stroke-linecap="round"><line x1="15" y1="2" x2="15" y2="6"/><line x1="15" y1="24" x2="15" y2="28"/><line x1="2" y1="15" x2="6" y2="15"/><line x1="24" y1="15" x2="28" y2="15"/><line x1="5.5" y1="5.5" x2="8.2" y2="8.2"/><line x1="21.8" y1="21.8" x2="24.5" y2="24.5"/><line x1="5.5" y1="24.5" x2="8.2" y2="21.8"/><line x1="21.8" y1="8.2" x2="24.5" y2="5.5"/></g></svg>`;}
+function cloudIcon(c){return `<svg width="30" height="30" viewBox="0 0 30 30" fill="none"><path d="M8 21c-3 0-5.5-2.3-5.5-5.2S5 10.6 8 10.6c.5-3 3.2-5.2 6.4-5.2 3.4 0 6.2 2.4 6.6 5.6 2.6.4 4.5 2.5 4.5 5 0 2.8-2.4 5-5.3 5H8z" fill="${c||'var(--storm-soft)'}" stroke="${c||'var(--storm)'}" stroke-width="1.3"/></svg>`;}
+function stormIcon(c){return `<svg width="30" height="30" viewBox="0 0 30 30" fill="none"><path d="M8 17c-3 0-5.5-2.3-5.5-5.2S5 6.6 8 6.6c.5-3 3.2-5.2 6.4-5.2 3.4 0 6.2 2.4 6.6 5.6 2.6.4 4.5 2.5 4.5 5 0 2.8-2.4 5-5.3 5H8z" fill="${c||'var(--storm-soft)'}" stroke="${c||'var(--storm)'}" stroke-width="1.3"/><path d="M13 19l-3 5h3.5l-2 4.5L17 21h-3.5l1.5-2z" fill="${c||'var(--storm)'}"/></svg>`;}
+function calmIcon(c){return `<svg width="30" height="30" viewBox="0 0 30 30" fill="none"><circle cx="15" cy="15" r="2" fill="${c||'var(--ink-soft)'}"/></svg>`;}
+
+function getWeekId(d){
+  const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = (date.getUTCDay()+6)%7;
+  date.setUTCDate(date.getUTCDate()-day+3);
+  const firstThu = new Date(Date.UTC(date.getUTCFullYear(),0,4));
+  const week = 1 + Math.round(((date - firstThu)/86400000 - 3 + ((firstThu.getUTCDay()+6)%7))/7);
+  return `${date.getUTCFullYear()}-W${String(week).padStart(2,'0')}`;
+}
+function mondayOf(weekId){
+  const [y,w] = weekId.split('-W').map(Number);
+  const simple = new Date(Date.UTC(y,0,1+(w-1)*7));
+  const dow = simple.getUTCDay();
+  const ISOweekStart = simple;
+  if(dow<=4) ISOweekStart.setUTCDate(simple.getUTCDate()-simple.getUTCDay()+1);
+  else ISOweekStart.setUTCDate(simple.getUTCDate()+8-simple.getUTCDay());
+  return ISOweekStart;
+}
+function fmtRange(weekId){
+  const mon = mondayOf(weekId);
+  const sun = new Date(mon); sun.setUTCDate(mon.getUTCDate()+6);
+  const opts = {month:'short', day:'numeric'};
+  return `${mon.toLocaleDateString('en-US',opts)} – ${sun.toLocaleDateString('en-US',opts)}`;
+}
+function todayKeyDate(){
+  const d = new Date();
+  return d.toISOString().slice(0,10);
+}
+
+let STATE = {
+  identity: null,    // {role, name}
+  config: null,       // {nameA, nameB, spaceName}
+  tab: 'today',
+  draft: {type:null, cat:null, note:''},
+  todayCount: 0,
+  weekId: getWeekId(new Date()),
+  weekEntries: [],
+  historyWeeks: [],
+  historyLoaded: false,
+  viewingWeek: null,
+};
+
+function genSpaceCode(){
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O/1/I to avoid confusion
+  let s = '';
+  for(let i=0;i<6;i++){ s += chars[Math.floor(Math.random()*chars.length)]; if(i===2) s+='-'; }
+  return s;
+}
+async function loadIdentity(){
+  try{ const r = await window.storage.get('identity', false); return r? JSON.parse(r.value): null; }catch(e){ return null; }
+}
+async function loadConfig(code){
+  try{ const r = await window.storage.get('config:'+code, true); return r? JSON.parse(r.value): null; }catch(e){ return null; }
+}
+async function saveConfig(code, cfg){
+  await window.storage.set('config:'+code, JSON.stringify(cfg), true);
+}
+async function saveIdentity(id){
+  await window.storage.set('identity', JSON.stringify(id), false);
+}
+async function clearIdentity(){
+  try{ await window.storage.delete('identity', false); }catch(e){}
+}
+async function loadWeekEntries(code, weekId){
+  try{ const r = await window.storage.get('entries:'+code+':'+weekId, true); return r? JSON.parse(r.value): []; }catch(e){ return []; }
+}
+async function saveWeekEntries(code, weekId, arr){
+  await window.storage.set('entries:'+code+':'+weekId, JSON.stringify(arr), true);
+}
+async function listAllWeekKeys(code){
+  try{ const r = await window.storage.list('entries:'+code+':', true); return r? r.keys : []; }catch(e){ return []; }
+}
+
+function aggregateWeek(entries){
+  const byCat = {};
+  entries.forEach(e=>{
+    if(!byCat[e.cat]) byCat[e.cat] = {appr:0, griev:0};
+    byCat[e.cat][e.type==='appr'?'appr':'griev']++;
+  });
+  return byCat;
+}
+
+function render(){
+  const root = document.getElementById('root');
+  if(!STATE.identity || !STATE.config){
+    root.innerHTML = renderOnboard();
+    bindOnboard();
+    return;
+  }
+  root.innerHTML = renderApp();
+  bindApp();
+}
+
+function renderOnboard(){
+  if(!STATE._onboardStep) STATE._onboardStep = 'start';
+  const step = STATE._onboardStep;
+
+  if(step === 'start'){
+    return `
+    <div class="onboard">
+      <h1 class="display">Two Truths</h1>
+      <p class="lede">A quiet, shared notebook for two people. Log a small grievance or something you appreciated each day. Nothing raw is ever shown — only the patterns, once a week.</p>
+      <div class="choice-pick">
+        <div class="choice-card" id="ob-go-create">
+          <span class="t display">Start a space</span>
+          <span class="s">You're the first one here. You'll get a private code to share with the other person.</span>
+        </div>
+        <div class="choice-card" id="ob-go-join">
+          <span class="t display">Join a space</span>
+          <span class="s">Someone already started one and sent you a code.</span>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  if(step === 'create'){
+    return `
+    <div class="onboard">
+      <span class="back-link" id="ob-back">&larr; Back</span>
+      <h1 class="display" style="font-size:26px;">Start your space</h1>
+      <p class="lede">Just the two of you. We'll generate a private code afterward — that's how your partner joins, and it's how your entries stay separate from everyone else using this app.</p>
+      <div class="field"><label>What should we call this space?</label><input id="ob-space" placeholder="e.g. Our place, The Smiths"/></div>
+      <div class="field"><label>Your name</label><input id="ob-you" placeholder="e.g. Priya"/></div>
+      <div class="field"><label>Their name</label><input id="ob-them" placeholder="e.g. Arjun"/></div>
+      <button class="primary" id="ob-create">Create our space</button>
+    </div>`;
+  }
+
+  if(step === 'created'){
+    return `
+    <div class="onboard">
+      <h1 class="display" style="font-size:26px;">You're in.</h1>
+      <p class="lede">Send this code to ${STATE._pendingPartnerName||'them'} — it's the only way into this space. Don't post it anywhere public.</p>
+      <div class="space-code">${STATE._pendingCode}</div>
+      <button class="primary" id="ob-continue">Continue to Two Truths</button>
+    </div>`;
+  }
+
+  if(step === 'join'){
+    return `
+    <div class="onboard">
+      <span class="back-link" id="ob-back">&larr; Back</span>
+      <h1 class="display" style="font-size:26px;">Join a space</h1>
+      <p class="lede">Enter the code the other person sent you.</p>
+      <div class="field"><label>Space code</label><input id="ob-code" placeholder="e.g. 7K2-MQ9" style="text-transform:uppercase; letter-spacing:0.06em; font-family:'IBM Plex Mono',monospace;"/></div>
+      ${STATE._joinError? `<p class="err">${STATE._joinError}</p>` : ''}
+      <button class="primary" id="ob-find">Find space</button>
+    </div>`;
+  }
+
+  if(step === 'joinRole'){
+    const cfg = STATE._joinConfig;
+    return `
+    <div class="onboard">
+      <span class="back-link" id="ob-back-role">&larr; Back</span>
+      <h1 class="display" style="font-size:26px;">${cfg.spaceName}</h1>
+      <p class="lede">Which one are you?</p>
+      <div class="role-pick">
+        <button data-role="A" class="role-btn">${cfg.nameA}</button>
+        <button data-role="B" class="role-btn">${cfg.nameB}</button>
+      </div>
+      <p class="note-hint">Not ${cfg.nameA} or ${cfg.nameB}? Double check the code with whoever sent it.</p>
+    </div>`;
+  }
+}
+
+function bindOnboard(){
+  const step = STATE._onboardStep;
+
+  const goCreate = document.getElementById('ob-go-create');
+  if(goCreate) goCreate.onclick = ()=>{ STATE._onboardStep='create'; render(); };
+
+  const goJoin = document.getElementById('ob-go-join');
+  if(goJoin) goJoin.onclick = ()=>{ STATE._onboardStep='join'; render(); };
+
+  const back = document.getElementById('ob-back');
+  if(back) back.onclick = ()=>{ STATE._onboardStep='start'; STATE._joinError=null; render(); };
+
+  const backRole = document.getElementById('ob-back-role');
+  if(backRole) backRole.onclick = ()=>{ STATE._onboardStep='join'; render(); };
+
+  const create = document.getElementById('ob-create');
+  if(create){
+    create.onclick = async ()=>{
+      const space = document.getElementById('ob-space').value.trim() || 'Two Truths';
+      const you = document.getElementById('ob-you').value.trim();
+      const them = document.getElementById('ob-them').value.trim();
+      if(!you || !them) return;
+      let code = genSpaceCode();
+      // extremely unlikely collision, but check once
+      let existing = await loadConfig(code);
+      if(existing) code = genSpaceCode();
+      const cfg = {spaceName:space, nameA:you, nameB:them, createdAt:Date.now()};
+      await saveConfig(code, cfg);
+      await saveIdentity({spaceCode:code, role:'A', name:you});
+      STATE._pendingCode = code;
+      STATE._pendingPartnerName = them;
+      STATE.config = cfg;
+      STATE.identity = {spaceCode:code, role:'A', name:you};
+      STATE._onboardStep = 'created';
+      render();
+    };
+  }
+
+  const cont = document.getElementById('ob-continue');
+  if(cont) cont.onclick = ()=>{ STATE._onboardStep=null; loadAppData(); };
+
+  const find = document.getElementById('ob-find');
+  if(find){
+    find.onclick = async ()=>{
+      const raw = document.getElementById('ob-code').value.trim().toUpperCase();
+      if(!raw){ STATE._joinError='Enter a code.'; render(); return; }
+      const cfg = await loadConfig(raw);
+      if(!cfg){ STATE._joinError="Can't find a space with that code. Check it and try again."; render(); return; }
+      STATE._joinError = null;
+      STATE._joinConfig = cfg;
+      STATE._joinCode = raw;
+      STATE._onboardStep = 'joinRole';
+      render();
+    };
+  }
+
+  document.querySelectorAll('.role-btn').forEach(btn=>{
+    btn.onclick = async ()=>{
+      const role = btn.dataset.role;
+      const cfg = STATE._joinConfig;
+      const code = STATE._joinCode;
+      const name = role==='A' ? cfg.nameA : cfg.nameB;
+      await saveIdentity({spaceCode:code, role, name});
+      STATE.identity = {spaceCode:code, role, name};
+      STATE.config = cfg;
+      STATE._onboardStep = null;
+      render();
+      loadAppData();
+    };
+  });
+}
+
+function renderInviteOverlay(){
+  const partnerName = STATE.identity.role==='A' ? STATE.config.nameB : STATE.config.nameA;
+  return `
+  <div class="overlay" id="invite-overlay">
+    <div class="overlay-card">
+      <h3 class="display">${partnerName} can join here</h3>
+      <p>Send them this code. It's the only way into "${STATE.config.spaceName}" — keep it out of public posts.</p>
+      <div class="space-code" style="margin-bottom:10px;">${STATE.identity.spaceCode}</div>
+      <div class="copy-confirm" id="copy-confirm"></div>
+      <div class="overlay-actions">
+        <button class="ghost" id="copy-code">Copy code</button>
+        <button class="primary" id="close-invite">Done</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderApp(){
+  const partnerName = STATE.identity.role==='A' ? STATE.config.nameB : STATE.config.nameA;
+  return `
+  <header class="topbar">
+    <div class="brand display">Two Truths<span>.</span></div>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <button class="invite-btn" id="invite-btn">Invite / code</button>
+      <div class="who" id="who-link" title="Switch space">⤬</div>
+    </div>
+  </header>
+  ${STATE._showInvite ? renderInviteOverlay() : ''}
+  <nav class="tabs">
+    <button data-tab="today" class="${STATE.tab==='today'?'active':''}">Today</button>
+    <button data-tab="week" class="${STATE.tab==='week'?'active':''}">This week</button>
+    <button data-tab="history" class="${STATE.tab==='history'?'active':''}">Past weeks</button>
+  </nav>
+  <main id="main">${
+    STATE.tab==='today' ? renderToday() :
+    STATE.tab==='week' ? renderWeek() :
+    renderHistory()
+  }</main>
+  <div class="toast" id="toast"></div>
+  `;
+}
+
+function renderToday(){
+  const d = STATE.draft;
+  return `
+  <h2 class="display greet">Hi, ${STATE.identity.name}.</h2>
+  <p class="greet-sub">A small thing from today — quick, private, no pressure.</p>
+
+  <div class="type-pick">
+    <div class="type-card ${d.type==='appr'?'sel appr':''}" data-type="appr">
+      ${sunIcon()}
+      <span class="t display">Appreciated</span>
+      <span class="s">Something good</span>
+    </div>
+    <div class="type-card ${d.type==='griev'?'sel griev':''}" data-type="griev">
+      ${cloudIcon()}
+      <span class="t display">Grievance</span>
+      <span class="s">Something that bugged you</span>
+    </div>
+  </div>
+
+  <div class="cat-grid">
+    ${CATEGORIES.map(c=>`<div class="cat-chip ${d.cat===c.id?'sel':''}" data-cat="${c.id}">${c.label}</div>`).join('')}
+  </div>
+
+  <textarea id="note" placeholder="Optional note, just for you…">${d.note}</textarea>
+  <p class="note-hint">This note is private. It's never shown to anyone — not your partner, not in the weekly summary. It's only there to help you remember why, if you want to look back.</p>
+
+  <button class="primary" id="save-entry" ${(d.type && d.cat)?'':'disabled'}>Log it quietly</button>
+
+  <div class="today-tally">
+    <span>Logged today</span>
+    <span class="n mono">${STATE.todayCount}</span>
+  </div>
+  `;
+}
+
+function renderWeek(){
+  const byCat = aggregateWeek(STATE.weekEntries);
+  const cats = Object.keys(byCat).filter(c=> (byCat[c].appr+byCat[c].griev) >= 2);
+  const range = fmtRange(STATE.weekId);
+  const totalLogged = STATE.weekEntries.length;
+
+  let body;
+  if(cats.length===0){
+    body = `<div class="empty-week">${
+      totalLogged===0
+      ? "Nothing logged yet this week. Patterns need at least two entries in a category before they show up here — that way no single entry can be traced back to one moment."
+      : "A few things have been logged, but no category has enough entries yet to show a pattern. Keep going — it takes at least two in the same area before anything surfaces."
+    }</div>`;
+  } else {
+    const rows = cats.map(c=>{
+      const {appr,griev} = byCat[c];
+      const total = appr+griev;
+      const ratio = griev/total;
+      const icon = ratio < 0.3 ? sunIcon() : ratio > 0.7 ? stormIcon() : cloudIcon();
+      const mood = ratio < 0.3 ? 'Mostly appreciated' : ratio > 0.7 ? 'Recurring grievance' : 'Mixed week';
+      return `<div class="forecast-row">
+        <div class="icon">${icon}</div>
+        <div class="cat">${catLabel(c)}<span class="sub">${mood}</span></div>
+        <div class="count mono">${total}×</div>
+      </div>`;
+    }).join('');
+    body = `<div class="forecast-strip">${rows}</div>`;
+  }
+
+  const talkCards = cats.filter(c=>{
+    const {appr,griev} = byCat[c]; const total=appr+griev;
+    return (griev/total) > 0.55;
+  }).map(c=>`<div class="talk-card"><span class="lbl">Worth a conversation</span>${TALK_TEMPLATES[c]||('Something around '+catLabel(c).toLowerCase()+' came up a few times.')}</div>`).join('');
+
+  const warmCards = cats.filter(c=>{
+    const {appr,griev} = byCat[c]; const total=appr+griev;
+    return (appr/total) >= 0.7;
+  }).map(c=>`<div class="talk-card warm"><span class="lbl">Worth noticing</span>${WARM_TEMPLATES[c]||('Something around '+catLabel(c).toLowerCase()+' has felt good.')}</div>`).join('');
+
+  return `
+  <div class="week-head"><h2 class="display">This week</h2><span class="week-range mono">${range}</span></div>
+  <p class="week-status">Patterns only — never the raw entries. A category needs at least two entries before it shows up here.</p>
+  ${body}
+  ${(talkCards || warmCards) ? `<div class="talk-section">
+    <h3>Patterns to bring up</h3>
+    ${talkCards}${warmCards}
+  </div>` : ''}
+  `;
+}
+
+function renderHistory(){
+  if(!STATE.historyLoaded){
+    return `<div class="loading">Gathering past weeks…</div>`;
+  }
+  const weeks = STATE.historyWeeks;
+  const codeFooter = `<p class="reset-link" style="text-decoration:none; cursor:default; margin-top:34px;">Space code: <span class="mono">${STATE.identity.spaceCode}</span></p>`;
+  if(weeks.length===0){
+    return `<div class="hist-empty">No past weeks yet. Once a week wraps, its forecast will appear here — patterns only, never the raw entries.</div>${codeFooter}`;
+  }
+  return weeks.map(w=>{
+    const byCat = aggregateWeek(w.entries);
+    const cats = Object.keys(byCat).filter(c=>(byCat[c].appr+byCat[c].griev)>=2);
+    const icons = cats.length ? cats.map(c=>{
+      const {appr,griev}=byCat[c]; const ratio=griev/(appr+griev);
+      return ratio<0.3 ? sunIcon('var(--sun)') : ratio>0.7 ? stormIcon('var(--storm)') : cloudIcon('var(--storm)');
+    }).join('') : `<span style="font-size:12px;color:var(--ink-soft);">No clear pattern that week</span>`;
+    return `<div class="hist-card">
+      <div class="hd"><span class="display" style="font-size:16px;">${fmtRange(w.weekId)}</span><span class="rng mono">${w.weekId}</span></div>
+      <div class="icons">${icons}</div>
+    </div>`;
+  }).join('') + codeFooter;
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  if(!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+function bindApp(){
+  const inviteBtn = document.getElementById('invite-btn');
+  if(inviteBtn) inviteBtn.onclick = ()=>{ STATE._showInvite = true; render(); bindApp(); };
+
+  const closeInvite = document.getElementById('close-invite');
+  if(closeInvite) closeInvite.onclick = ()=>{ STATE._showInvite = false; render(); bindApp(); };
+
+  const overlayBg = document.getElementById('invite-overlay');
+  if(overlayBg) overlayBg.onclick = (e)=>{ if(e.target.id==='invite-overlay'){ STATE._showInvite=false; render(); bindApp(); } };
+
+  const copyBtn = document.getElementById('copy-code');
+  if(copyBtn) copyBtn.onclick = async ()=>{
+    try{
+      await navigator.clipboard.writeText(STATE.identity.spaceCode);
+      const c = document.getElementById('copy-confirm');
+      if(c) c.textContent = 'Copied.';
+    }catch(e){
+      const c = document.getElementById('copy-confirm');
+      if(c) c.textContent = 'Select the code above and copy it manually.';
+    }
+  };
+
+  const whoLink = document.getElementById('who-link');
+  if(whoLink) whoLink.onclick = ()=>{
+    if(confirm('Switch to a different space? You can rejoin this one later with its code.')) switchSpace();
+  };
+  document.querySelectorAll('nav.tabs button').forEach(b=>{
+    b.onclick = ()=>{ STATE.tab = b.dataset.tab; render(); afterTabSwitch(); };
+  });
+  if(STATE.tab==='today'){
+    document.querySelectorAll('.type-card').forEach(c=>{
+      c.onclick = ()=>{ STATE.draft.type = c.dataset.type; render(); };
+    });
+    document.querySelectorAll('.cat-chip').forEach(c=>{
+      c.onclick = ()=>{ STATE.draft.cat = c.dataset.cat; render(); };
+    });
+    const noteEl = document.getElementById('note');
+    if(noteEl) noteEl.oninput = (e)=>{ STATE.draft.note = e.target.value; };
+    const saveBtn = document.getElementById('save-entry');
+    if(saveBtn) saveBtn.onclick = saveEntry;
+  }
+}
+
+function afterTabSwitch(){
+  if(STATE.tab==='week'){ refreshWeek(); }
+  if(STATE.tab==='history'){ refreshHistory(); }
+}
+
+async function saveEntry(){
+  const d = STATE.draft;
+  if(!d.type || !d.cat) return;
+  const code = STATE.identity.spaceCode;
+  const entry = {type:d.type, cat:d.cat, note:(d.note||'').slice(0,500), person:STATE.identity.role, ts:Date.now(), date:todayKeyDate()};
+  const weekId = getWeekId(new Date());
+  const current = await loadWeekEntries(code, weekId);
+  current.push(entry);
+  await saveWeekEntries(code, weekId, current);
+  STATE.weekId = weekId;
+  STATE.weekEntries = current;
+  STATE.todayCount = current.filter(e=>e.date===todayKeyDate() && e.person===STATE.identity.role).length;
+  STATE.draft = {type:null, cat:null, note:''};
+  render();
+  bindApp();
+  showToast('Logged quietly. Thanks for noticing.');
+}
+
+async function refreshWeek(){
+  const code = STATE.identity.spaceCode;
+  STATE.weekId = getWeekId(new Date());
+  STATE.weekEntries = await loadWeekEntries(code, STATE.weekId);
+  if(STATE.tab==='week'){ document.getElementById('main').innerHTML = renderWeek(); }
+}
+
+async function refreshHistory(){
+  const code = STATE.identity.spaceCode;
+  STATE.historyLoaded = false;
+  document.getElementById('main').innerHTML = `<div class="loading">Gathering past weeks…</div>`;
+  const keys = await listAllWeekKeys(code);
+  const currentWeek = getWeekId(new Date());
+  const prefix = 'entries:'+code+':';
+  const weekIds = keys.map(k=>k.slice(prefix.length)).filter(w=>w!==currentWeek).sort().reverse();
+  const weeks = [];
+  for(const w of weekIds.slice(0,20)){
+    const entries = await loadWeekEntries(code, w);
+    if(entries.length>0) weeks.push({weekId:w, entries});
+  }
+  STATE.historyWeeks = weeks;
+  STATE.historyLoaded = true;
+  if(STATE.tab==='history'){ document.getElementById('main').innerHTML = renderHistory(); }
+}
+
+async function loadAppData(){
+  const code = STATE.identity.spaceCode;
+  STATE.weekId = getWeekId(new Date());
+  STATE.weekEntries = await loadWeekEntries(code, STATE.weekId);
+  STATE.todayCount = STATE.weekEntries.filter(e=>e.date===todayKeyDate() && e.person===STATE.identity.role).length;
+  render();
+  bindApp();
+}
+
+async function switchSpace(){
+  await clearIdentity();
+  STATE.identity = null;
+  STATE.config = null;
+  STATE._onboardStep = 'start';
+  STATE.tab = 'today';
+  STATE.draft = {type:null, cat:null, note:''};
+  render();
+}
+
+async function init(){
+  STATE.identity = await loadIdentity();
+  if(STATE.identity && STATE.identity.spaceCode){
+    STATE.config = await loadConfig(STATE.identity.spaceCode);
+    if(!STATE.config){
+      // stale/broken identity pointing at a space that no longer resolves
+      STATE.identity = null;
+    }
+  }
+  if(STATE.identity && STATE.config){
+    await loadAppData();
+  } else {
+    render();
+  }
+}
+
+init();
+</script>
+</body>
+</html>
